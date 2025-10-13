@@ -22,15 +22,31 @@ namespace TaskManager.API
                 });
             });
 
-            // Caminho persistente para o SQLite no Azure
             var dbPath = "/home/data/taskmanager_staging.db";
+
+            // Verifica se o diretório existe
+            var dbDirectory = Path.GetDirectoryName(dbPath);
+            if (!Directory.Exists(dbDirectory))
+            {
+                Console.WriteLine($"Diretório não encontrado: {dbDirectory}");
+                Directory.CreateDirectory(dbDirectory); 
+            }
+
+            // Verifica se o arquivo existe (opcional, SQLite cria se não existir)
+            if (!File.Exists(dbPath))
+            {
+                Console.WriteLine($"Arquivo de banco não encontrado: {dbPath}");
+            }
 
             // Registro de serviços
             builder.Services.AddControllers();
             builder.Services.AddValidatorsFromAssemblyContaining<TaskItemDtoValidator>();
-            builder.Services.AddDbContext<TaskDbContext>(options =>
-     options.UseSqlite($"Data Source={dbPath}", sqlite =>
-         sqlite.MigrationsAssembly("TaskManager.Infra.Data")));
+
+            builder.Services.AddDbContext<TaskDbContext>(optionsAction: options =>
+                                                                        options.UseSqlite(connectionString: $"Data Source={dbPath}",
+                                                                                          sqliteOptionsAction: sqlite =>
+                                                                                                               sqlite.MigrationsAssembly("TaskManager.Infra.Data")));
+
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
             builder.Services.AddInfrastructure();
@@ -45,6 +61,9 @@ namespace TaskManager.API
             }
             catch (Exception ex)
             {
+                using var scope = app.Services.CreateScope();
+                var db = scope.ServiceProvider.GetRequiredService<TaskDbContext>();
+                db.Database.Migrate();
                 Console.WriteLine(ex.ToString());
             }
 

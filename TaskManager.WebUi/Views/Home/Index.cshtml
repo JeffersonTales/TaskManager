@@ -1,7 +1,8 @@
-﻿<script src="~/js/components/taskForm.js" defer></script>
-<script src="~/js/components/taskTable.js" defer></script>
-<script src="~/js/components/validationSummary.js" defer></script>
-<script src="~/js/taskApp.js" defer></script>
+﻿<!-- Vue.js deve vir primeiro e sem defer -->
+<script src="https://unpkg.com/vue@3.4.0/dist/vue.global.prod.js"></script>
+
+<!-- Seu script principal como módulo -->
+<script type="module" src="@Url.Content("~/js/taskApp.js")"></script>
 
 @{
     ViewData["Title"] = "Gerenciador de Tarefas";
